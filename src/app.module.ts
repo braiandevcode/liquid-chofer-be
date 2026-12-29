@@ -13,6 +13,7 @@ import { JourneysModule } from './module/journeys/journeys.module.js';
 import { JourneyDraftModule } from './module/journey-draft/journey-draft.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
 import { HealthModule } from './core/health/health.module.js';
+import { TorBlockModule } from './core/security/tor-block/tor-block.module.js';
 import { JwtHelper } from './shared/auth/jwt.helper.js';
 import { createThrottlerModuleOptions } from './core/common/throttling/throttler.config.js';
 
@@ -23,6 +24,7 @@ import { createThrottlerModuleOptions } from './core/common/throttling/throttler
       useFactory: () => dataSourceOptions,
     }),
     ScheduleModule.forRoot(),
+    TorBlockModule,
     ThrottlerModule.forRootAsync({
       inject: [JwtHelper],
       useFactory: createThrottlerModuleOptions,

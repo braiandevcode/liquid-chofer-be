@@ -8,6 +8,7 @@ import { AiEndpoint, ApiBasePath } from './core/config/config.endpoints.js';
 import { resolveAllowedOrigins } from './core/config/cors.origins.js';
 import { createOriginValidationMiddleware } from './core/config/origin-validation.middleware.js';
 import { createGlobalValidationPipe } from './core/config/validation.pipe.js';
+import { createTorBlockMiddleware } from './core/security/tor-block/tor-block.middleware.js';
 
 async function bootstrap() {
   // CREO LA APP DE NEST
@@ -15,6 +16,9 @@ async function bootstrap() {
 
   // UN SOLO SALTO DE PROXY (EXPRESS DERIVA req.ip DEL ENCABEZADO REENVIADO)
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
+
+  // PRIMER MIDDLEWARE: BLOQUEO DE EXIT NODES DE TOR ANTES DE CORS, AUTH Y RUTAS.
+  app.use(createTorBlockMiddleware());
 
   app.use(helmet());
   app.use(cookieParser());

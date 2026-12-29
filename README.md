@@ -21,6 +21,7 @@ En producción, `NODE_ENV=production` y `CORS_ORIGIN` son obligatorios (orígene
 - El servidor valida el encabezado `Origin` contra `CORS_ORIGIN` antes de procesar la request (403 si no coincide; se permite ausencia de `Origin` para clientes no navegador).
 - En producción, los errores de validación de DTO responden `400` con un mensaje genérico (`Datos inválidos. Revisá los campos enviados.`); en `development`/`test` se devuelve el detalle completo de los campos.
 - Además del límite por usuario autenticado, existe un límite por IP compartido (60 req/min) aplicado antes de verificar el JWT, que responde `429` frente a tokens inválidos o peticiones sin sesión.
+- El primer middleware rechaza con `403` (`"Acceso denegado."`) cualquier request cuya IP resuelta (`req.ip`, con `trust proxy = 1`) sea un nodo de salida de Tor. La lista oficial `https://check.torproject.org/torbulkexitlist` se refresca cada hora en memoria vía `@nestjs/schedule`; si la descarga falla o devuelve una lista vacía, se conserva la lista anterior (fail-open). El bloqueo de la carga estática del frontend se aplica por separado en Vercel (`middleware.ts`).
 
 ## Comandos
 
