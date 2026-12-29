@@ -20,7 +20,7 @@ import { AiEndpoint, ApiBasePath } from '../../core/config/config.endpoints.js';
 
 // Endpoints de mensajeria dinamica con la IA. Todos requieren sesion valida.
 @Controller(ApiBasePath.AI)
-@UseGuards(JwtAuthGuard, ThrottlerGuard)
+@UseGuards(ThrottlerGuard, JwtAuthGuard)
 export class AiController {
   constructor(private readonly aiService: AiService) {}
 

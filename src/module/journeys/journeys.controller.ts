@@ -14,7 +14,7 @@ import { ApiBasePath, JourneysEndpoint } from '../../core/config/config.endpoint
 
 // Historial de jornadas del usuario autenticado. El id sale de la cookie firmada.
 @Controller(ApiBasePath.JOURNEYS)
-@UseGuards(JwtAuthGuard, ThrottlerGuard)
+@UseGuards(ThrottlerGuard, JwtAuthGuard)
 export class JourneysController {
   constructor(private readonly journeysService: JourneysService) { }
 

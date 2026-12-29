@@ -16,6 +16,12 @@ Variables principales: `NODE_ENV`, `CORS_ORIGIN`, `PORT`, `DB_*`, `FIREBASE_*`, 
 
 En producción, `NODE_ENV=production` y `CORS_ORIGIN` son obligatorios (orígenes explícitos separados por coma, sin `*`). Si `NODE_ENV` no está definido, la app se comporta como producción: cookies `Secure` y sin sentencias SQL múltiples.
 
+## Seguridad de la API
+
+- El servidor valida el encabezado `Origin` contra `CORS_ORIGIN` antes de procesar la request (403 si no coincide; se permite ausencia de `Origin` para clientes no navegador).
+- En producción, los errores de validación de DTO responden `400` con un mensaje genérico (`Datos inválidos. Revisá los campos enviados.`); en `development`/`test` se devuelve el detalle completo de los campos.
+- Además del límite por usuario autenticado, existe un límite por IP compartido (60 req/min) aplicado antes de verificar el JWT, que responde `429` frente a tokens inválidos o peticiones sin sesión.
+
 ## Comandos
 
 ```bash

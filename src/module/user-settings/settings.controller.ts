@@ -9,7 +9,7 @@ import { ApiBasePath } from '../../core/config/config.endpoints.js';
 
 // Ajustes del usuario autenticado. El id sale de la cookie firmada, nunca del cliente.
 @Controller(ApiBasePath.SETTINGS)
-@UseGuards(JwtAuthGuard, ThrottlerGuard)
+@UseGuards(ThrottlerGuard, JwtAuthGuard)
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
 

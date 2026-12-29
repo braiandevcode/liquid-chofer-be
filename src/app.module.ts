@@ -13,6 +13,9 @@ import { JourneysModule } from './module/journeys/journeys.module.js';
 import { JourneyDraftModule } from './module/journey-draft/journey-draft.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
 import { HealthModule } from './core/health/health.module.js';
+import { JwtHelper } from './shared/auth/jwt.helper.js';
+import { createThrottlerModuleOptions } from './core/common/throttling/throttler.config.js';
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -20,18 +23,9 @@ import { HealthModule } from './core/health/health.module.js';
       useFactory: () => dataSourceOptions,
     }),
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot({
-      throttlers: [{ name: 'default', ttl: 60_000, limit: 60 }], // ejemplo: 60 por minuto y por ruta
-      errorMessage: 'Demasiadas solicitudes. Esperá un momento e intentá de nuevo.',
-      getTracker: (req: Record<string, any>): string => {
-        // Usuario autenticado (lo agrega JwtAuthGuard): se limita por usuario.
-        const userId = req.user?.id;
-        if (typeof userId === 'string' && userId) return `user:${userId}`;
-
-        // Sin sesion: se limita por IP resuelta por Express (trust proxy = 1).
-        const ip = typeof req.ip === 'string' && req.ip ? req.ip : 'unknown';
-        return `ip:${ip}`;
-      },
+    ThrottlerModule.forRootAsync({
+      inject: [JwtHelper],
+      useFactory: createThrottlerModuleOptions,
     }),
 
     // Modulos globales: health, Firebase y firmado/verificacion de sesiones.

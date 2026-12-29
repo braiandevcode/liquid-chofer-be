@@ -9,7 +9,7 @@ import { ApiBasePath } from '../../core/config/config.endpoints.js';
 
 // Borrador de la calculadora del usuario autenticado.
 @Controller(ApiBasePath.JOURNEY_DRAFT)
-@UseGuards(JwtAuthGuard, ThrottlerGuard)
+@UseGuards(ThrottlerGuard, JwtAuthGuard)
 export class JourneyDraftController {
   constructor(private readonly draftService: JourneyDraftService) {}
 

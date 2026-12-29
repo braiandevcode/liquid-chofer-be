@@ -1,4 +1,9 @@
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JourneyDraftEntity } from '../../shared/entities/journey-draft.entity.js';
@@ -23,8 +28,18 @@ export class JourneyDraftService {
     }
   }
 
-  // Crea o reemplaza el borrador (PK = user_id).
+  // Crea o reemplaza el borrador (PK = user_id), rechazando porcentajes que no sumen 100.
   async save(userId: string, dto: SaveDraftDto): Promise<{ message: string }> {
+    // Igual que en el guardado final: el % del auto solo cuenta cuando está alquilado.
+    const carPercent: number = dto.carRented ? dto.carPercent : 0;
+    const percentTotal: number = dto.agencyPercent + dto.driverPercent + carPercent;
+
+    if (percentTotal !== 100) {
+      throw new UnprocessableEntityException(
+        `Los porcentajes deben sumar 100 (suman ${percentTotal}).`,
+      );
+    }
+
     try {
       await this.draftRepository.save(
         this.draftRepository.create({ userId, data: { ...dto } }),
