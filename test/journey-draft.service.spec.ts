@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { InternalServerErrorException } from '@nestjs/common';
+import { InternalServerErrorException, UnprocessableEntityException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import { JourneyDraftService } from '../src/module/journey-draft/journey-draft.service.js';
 import type { SaveDraftDto } from '../src/module/journey-draft/dto/save-draft.dto.js';
@@ -60,6 +60,37 @@ describe('JourneyDraftService', () => {
     expect(repo.create).toHaveBeenCalledWith({
       userId: 'user-1',
       data: { ...draft },
+    });
+    expect(repo.save).toHaveBeenCalledOnce();
+  });
+
+  it('qué pasa si: los porcentajes no suman 100', async () => {
+    await expect(
+      service.save('user-1', { ...draft, agencyPercent: 100, driverPercent: 100, carPercent: 100 }),
+    ).rejects.toBeInstanceOf(UnprocessableEntityException);
+
+    expect(repo.save).not.toHaveBeenCalled();
+  });
+
+  it('qué pasa si: el auto está alquilado y los porcentajes no suman 100', async () => {
+    await expect(
+      service.save('user-1', { ...draft, carRented: true, agencyPercent: 70, driverPercent: 20, carPercent: 0 }),
+    ).rejects.toBeInstanceOf(UnprocessableEntityException);
+
+    expect(repo.save).not.toHaveBeenCalled();
+  });
+
+  it('happy path: el auto alquilado suma 100 con el porcentaje del vehículo', async () => {
+    const rentedDraft = {
+      ...draft,
+      carRented: true,
+      agencyPercent: 50,
+      driverPercent: 30,
+      carPercent: 20,
+    } as SaveDraftDto;
+
+    await expect(service.save('user-1', rentedDraft)).resolves.toEqual({
+      message: 'Borrador guardado.',
     });
     expect(repo.save).toHaveBeenCalledOnce();
   });
